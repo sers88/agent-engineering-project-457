@@ -1,0 +1,12 @@
+services:
+  agent:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      OPENAI_API_KEY:
+      MODEL_API_KEY: ${MODEL_API_KEY:-not-needed}
+      GITHUB_TOKEN:
+    command: make start
