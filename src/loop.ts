@@ -20,6 +20,7 @@ import { BudgetStop, StageModel, newStopState, type BaseModelHandle, type PassBu
 import { TOOL_DESCRIPTIONS, ToolRuntime, toolsHash } from "./tools.ts";
 import type { Workspace } from "./workspace.ts";
 import { extractJsonValue, isRecord } from "./util.ts";
+import { GENERIC_INVESTIGATE, GENERIC_REPAIR, GENERIC_SYSTEM } from "./prompts-generic.ts";
 
 const BASE_SYSTEM = `Ты — инженерный агент разбора инцидентов приложения incident-lab.
 Работай только через предоставленные инструменты. Не придумывай содержимое файлов, факты и идентификаторы свидетельств.
@@ -41,10 +42,14 @@ const BASE_SYSTEM = `Ты — инженерный агент разбора и�
 Не изменяй существующие тесты, src/telemetry.ts, .git, CI и секреты. Не запускай произвольные команды.`;
 
 function buildSystemPrompt(config: Config): string {
-  return config.system ? `${config.system}\n\n${BASE_SYSTEM}` : BASE_SYSTEM;
+  const base = config.instructionProfile === "generic" ? GENERIC_SYSTEM : BASE_SYSTEM;
+  return config.system ? `${config.system}\n\n${base}` : base;
 }
 
 function stageInstructions(stage: "investigate" | "repair", config: Config): string {
+  if (config.instructionProfile === "generic") {
+    return `${buildSystemPrompt(config)}\n\n${stage === "investigate" ? GENERIC_INVESTIGATE : GENERIC_REPAIR}`;
+  }
   if (stage === "investigate") {
     return `${buildSystemPrompt(config)}\n\nСейчас этап INVESTIGATE. Доступны только read_event, list_files и read_file. Обязательный порядок: 1) read_event; 2) list_files; 3) read_file с относительным путём из list_files для каждого in_app-файла из стека и обязательно для public/api.js (без /app/); 4) итоговый отчёт JSON со ссылками на точные id из event и source. Если сервер читает q и бросает Missing required search parameter q, а public/api.js формирует query, в action укажи замену query на q в public/api.js, а не изменение src/server.ts или src/search.ts. Не возвращай отчёт, пока не получил успешный ответ read_file с evidence.`;
   }

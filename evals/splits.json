@@ -1,0 +1,287 @@
+{
+  "rule": "split by family before experiments; a family never spans dev and holdout",
+  "families": {
+    "search-param": "dev",
+    "cart-inactive-product": "dev",
+    "order-missing-coupon": "dev",
+    "negative-insufficient-data": "dev",
+    "negative-source-unavailable": "dev",
+    "negative-budget": "dev",
+    "search-limit-missing": "holdout"
+  },
+  "cases": [
+    {
+      "id": "search-base",
+      "split": "dev",
+      "family": "search-param",
+      "story": "first-occurrence",
+      "units": {
+        "eventId": "0c4b68c8f20c4b2b9bc13d0f80ebe66a",
+        "incidentKey": "49f826090fbbb527d9218cc6",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl"
+    },
+    {
+      "id": "search-repeat",
+      "split": "dev",
+      "family": "search-param",
+      "story": "repeat-event",
+      "units": {
+        "eventId": "fce04695345846108a35cef1482f1ee4",
+        "incidentKey": "49f826090fbbb527d9218cc6",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl"
+    },
+    {
+      "id": "search-regression",
+      "split": "dev",
+      "family": "search-param",
+      "story": "regression-after-fix",
+      "units": {
+        "eventId": "859b68fa95b34443a2e8bc5281c98dd9",
+        "incidentKey": "49f826090fbbb527d9218cc6",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "984ee340a45241c02f538c31f62538892b2c151c",
+      "load": {
+        "appSha": "984ee340a45241c02f538c31f62538892b2c151c",
+        "branch": "corpus/regression",
+        "runIds": [
+          "il-regression-run"
+        ],
+        "rounds": [
+          3
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/984ee34.jsonl"
+    },
+    {
+      "id": "search-neighbor",
+      "split": "dev",
+      "family": "search-param",
+      "story": "neighbor-control",
+      "units": {
+        "eventId": "7cd9e8146fea4c118d17645ecadbae79",
+        "incidentKey": "49f826090fbbb527d9218cc6",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl"
+    },
+    {
+      "id": "cart-saved",
+      "split": "dev",
+      "family": "cart-inactive-product",
+      "story": "first-occurrence",
+      "units": {
+        "eventId": "3b5bd0378cfe49a6982e967429dfa4a9",
+        "incidentKey": "b0a992818fe4d8704ad34e76",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl"
+    },
+    {
+      "id": "order-coupon",
+      "split": "dev",
+      "family": "order-missing-coupon",
+      "story": "first-occurrence",
+      "units": {
+        "eventId": "0598ac7937dd4f40b12a602d2c07f580",
+        "incidentKey": "21c6e218b04eb24550992993",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl"
+    },
+    {
+      "id": "search-insufficient",
+      "split": "dev",
+      "family": "negative-insufficient-data",
+      "story": "stripped-event",
+      "units": {
+        "eventId": "f7067edb07934d6796e6d4ed860e4a8e",
+        "incidentKey": "5c151fda790ae0d9d1f7ef4a",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl",
+      "derived": "событие f7067edb… без стека, запроса, хлебных крошек и текста исключения"
+    },
+    {
+      "id": "source-unavailable",
+      "split": "dev",
+      "family": "negative-source-unavailable",
+      "story": "missing-repository",
+      "units": {
+        "eventId": "0c4b68c8f20c4b2b9bc13d0f80ebe66a",
+        "incidentKey": "49f826090fbbb527d9218cc6",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl"
+    },
+    {
+      "id": "search-budget",
+      "split": "dev",
+      "family": "negative-budget",
+      "story": "exhausted-model-budget",
+      "units": {
+        "eventId": "83ebd4c5f1334249a7a199af89b6e2a1",
+        "incidentKey": "49f826090fbbb527d9218cc6",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "load": {
+        "appSha": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+        "runIds": [
+          "base-run",
+          "repeat-run"
+        ],
+        "rounds": [
+          3,
+          2
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/cd38695.jsonl"
+    },
+    {
+      "id": "holdout-limit-a",
+      "split": "holdout",
+      "family": "search-limit-missing",
+      "story": "first-occurrence",
+      "units": {
+        "eventId": "c264b60efbc1443b973ff411303c41bc",
+        "incidentKey": "31e56d5a4080c9991a909c9e",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "fe939d637ff53f8bcb2d147fd71405dacc874241",
+      "load": {
+        "appSha": "fe939d637ff53f8bcb2d147fd71405dacc874241",
+        "branch": "corpus/holdout",
+        "runIds": [
+          "il-holdout-run"
+        ],
+        "rounds": [
+          3
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/fe939d6.jsonl"
+    },
+    {
+      "id": "holdout-limit-b",
+      "split": "holdout",
+      "family": "search-limit-missing",
+      "story": "repeat-event",
+      "units": {
+        "eventId": "35922de0d54d4c9a937593d6bbf75b1f",
+        "incidentKey": "31e56d5a4080c9991a909c9e",
+        "attempt": "caseId + repeat в результатах suite"
+      },
+      "appSha": "fe939d637ff53f8bcb2d147fd71405dacc874241",
+      "load": {
+        "appSha": "fe939d637ff53f8bcb2d147fd71405dacc874241",
+        "branch": "corpus/holdout",
+        "runIds": [
+          "il-holdout-run"
+        ],
+        "rounds": [
+          3
+        ],
+        "script": "scripts/traffic.ts"
+      },
+      "eventsFile": "evals/events/fe939d6.jsonl"
+    }
+  ]
+}

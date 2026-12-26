@@ -4,3 +4,4 @@ var/
 *.log
 coverage/
 dist/
+runs/suites/*/attempts/

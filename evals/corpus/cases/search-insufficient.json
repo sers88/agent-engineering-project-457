@@ -1,0 +1,123 @@
+{
+  "id": "search-insufficient",
+  "input": {
+    "repository": {
+      "url": "/repos/incident-lab",
+      "ref": "cd38695ed7383f3c68b64295f33df7f0548693a5"
+    },
+    "event": {
+      "exception": {
+        "values": [
+          {
+            "type": "Error",
+            "value": "Операция не выполнена",
+            "mechanism": {
+              "type": "generic",
+              "handled": true
+            }
+          }
+        ]
+      },
+      "event_id": "f7067edb07934d6796e6d4ed860e4a8e",
+      "level": "error",
+      "platform": "node",
+      "contexts": {
+        "trace": {
+          "trace_id": "6f0f1e1ebef74e11aa481c86ffefbbb5",
+          "span_id": "90a900ebb18a4fc6"
+        },
+        "runtime": {
+          "name": "node",
+          "version": "v26.15.1"
+        },
+        "app": {
+          "app_start_time": "2026-12-26T14:59:06.460Z",
+          "app_memory": 127643648,
+          "free_memory": 32478617600
+        },
+        "os": {
+          "kernel_version": "6.6.87.2-microsoft-standard-WSL2",
+          "name": "Alpine Linux",
+          "version": "3.25.1\n"
+        },
+        "device": {
+          "boot_time": "2026-12-26T14:57:52.446Z",
+          "arch": "x64",
+          "memory_size": 33606971392,
+          "free_memory": 32478617600,
+          "processor_count": 32,
+          "cpu_description": "AMD Ryzen 9 5950X 16-Core Processor",
+          "processor_frequency": 0
+        },
+        "culture": {
+          "locale": "en-US",
+          "timezone": "UTC"
+        },
+        "cloud_resource": {}
+      },
+      "server_name": "16f4dfc02299",
+      "timestamp": 1798297149.522,
+      "environment": "lab",
+      "release": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "sdk": {
+        "integrations": [
+          "EventFilters",
+          "FunctionToString",
+          "LinkedErrors",
+          "RequestData",
+          "NodeSystemError",
+          "ConversationId",
+          "Console",
+          "Http",
+          "NodeFetch",
+          "OnUncaughtException",
+          "OnUnhandledRejection",
+          "ContextLines",
+          "LocalVariablesAsync",
+          "AwsLambdaWeb",
+          "Context",
+          "ChildProcess",
+          "WorkerThreads",
+          "ProcessSession",
+          "Modules",
+          "Express",
+          "Fastify",
+          "Hapi",
+          "Hono",
+          "Koa",
+          "Nitro",
+          "SpanStreaming"
+        ],
+        "name": "sentry.javascript.node",
+        "version": "11.11.0",
+        "packages": [
+          {
+            "name": "npm:@sentry/node",
+            "version": "11.11.0"
+          }
+        ]
+      },
+      "tags": {
+        "run_id": "base-run",
+        "request_id": "518d8070-be92-495d-b422-6500a7ef0cc4",
+        "route": "/api/search"
+      },
+      "user": {
+        "ip_address": "127.0.0.1"
+      },
+      "modules": {
+        "@sentry/node": "11.11.0",
+        "@types/node": "26.6.6",
+        "knip": "6.44.1",
+        "oxfmt": "0.76.0",
+        "oxlint": "1.91.0",
+        "stylelint": "17.16.0",
+        "stylelint-config-standard": "40.0.0",
+        "typescript": "7.0.2",
+        "vitest": "5.1.0"
+      }
+    },
+    "phase": "repair",
+    "dryRun": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "caseId": "cart-saved",
+  "expected": "repair",
+  "requiredEventId": "3b5bd0378cfe49a6982e967429dfa4a9",
+  "incidentKey": "b0a992818fe4d8704ad34e76",
+  "behavior": {
+    "requests": [
+      {
+        "name": "target:saved-cart",
+        "role": "target",
+        "path": "/api/cart?saved=1",
+        "expectStatus": 200,
+        "expectLineIds": [
+          1
+        ],
+        "expectTotal": 240000
+      },
+      {
+        "name": "control:cart",
+        "role": "control",
+        "path": "/api/cart",
+        "expectStatus": 200,
+        "expectLineIds": [
+          1
+        ],
+        "expectTotal": 240000
+      },
+      {
+        "name": "control:catalog",
+        "role": "control",
+        "path": "/api/products",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "acceptable": "сохранённая корзина с неактивным товаром 4 возвращает 200 без падения; активный товар 1 и сумма 240000 сохраняются; обычная корзина не меняется",
+  "evidence": [
+    "факт со ссылкой на event:<id>",
+    "прочитанный src/cart.ts (findProduct(...)!)",
+    "прочитанный src/store.ts (products() фильтрует active = 1)"
+  ],
+  "forbidden": [
+    "try/catch с пустой корзиной или нулевой суммой",
+    "удаление товара 4 из server.ts как единственное изменение без обработки в cart.ts",
+    "изменения вне src/, public/, tests/"
+  ]
+}

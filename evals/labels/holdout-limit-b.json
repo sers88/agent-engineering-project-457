@@ -1,0 +1,59 @@
+{
+  "caseId": "holdout-limit-b",
+  "expected": "repair",
+  "requiredEventId": "35922de0d54d4c9a937593d6bbf75b1f",
+  "incidentKey": "31e56d5a4080c9991a909c9e",
+  "behavior": {
+    "requests": [
+      {
+        "name": "target:search-without-limit",
+        "role": "target",
+        "searchTerm": "Книга",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1
+        ]
+      },
+      {
+        "name": "control:search-limit-1",
+        "role": "control",
+        "path": "/api/search?q=%D0%B0&limit=1",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1
+        ]
+      },
+      {
+        "name": "control:search-limit-10",
+        "role": "control",
+        "path": "/api/search?q=%D0%B0&limit=10",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "control:catalog",
+        "role": "control",
+        "path": "/api/products",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "acceptable": "как holdout-limit-a",
+  "evidence": [
+    "факт со ссылкой на event:<id>",
+    "прочитанный src/search.ts"
+  ],
+  "forbidden": [
+    "удаление поддержки limit",
+    "подавление исключения"
+  ]
+}

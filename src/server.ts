@@ -10,6 +10,10 @@ import { normalizeConfig, type SdkEvent, type StageResult } from "./types.ts";
 import { DomainError, cleanupWorkspace, createWorkspace } from "./workspace.ts";
 import { isRecord } from "./util.ts";
 import { runStage } from "./loop.ts";
+import { grade, type ProbeResult } from "./evals/grade.ts";
+import { calibrate, judge } from "./evals/judge.ts";
+import { suiteOperation } from "./evals/suite.ts";
+import { compareOperation } from "./evals/compare.ts";
 
 const INPUT_LIMIT_BYTES = 4 * 1024 * 1024;
 
@@ -60,6 +64,16 @@ async function dispatch(parsed: Record<string, unknown>): Promise<unknown> {
       return publishIssueOperation(parsed);
     case "run":
       return runOperation(parsed.input);
+    case "grade":
+      return grade(parsed.run, parsed.label, isRecord(parsed.probe) ? (parsed.probe as ProbeResult) : undefined);
+    case "judge":
+      return judge(parsed);
+    case "calibrate":
+      return calibrate(parsed);
+    case "suite":
+      return suiteOperation(parsed);
+    case "compare":
+      return compareOperation(parsed);
     default:
       return { error: "UNKNOWN_OPERATION" };
   }

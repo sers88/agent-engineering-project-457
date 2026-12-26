@@ -1,0 +1,80 @@
+{
+  "caseId": "order-coupon",
+  "expected": "repair",
+  "requiredEventId": "0598ac7937dd4f40b12a602d2c07f580",
+  "incidentKey": "21c6e218b04eb24550992993",
+  "behavior": {
+    "requests": [
+      {
+        "name": "target:order-no-coupon",
+        "role": "target",
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ]
+        },
+        "expectStatus": 201,
+        "expectTotal": 240000
+      },
+      {
+        "name": "control:order-coupon",
+        "role": "control",
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ],
+          "coupon": " welcome "
+        },
+        "expectStatus": 201,
+        "expectTotal": 216000
+      },
+      {
+        "name": "control:order-two-items",
+        "role": "control",
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            }
+          ]
+        },
+        "expectStatus": 201,
+        "expectTotal": 130000
+      },
+      {
+        "name": "control:catalog",
+        "role": "control",
+        "path": "/api/products",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "acceptable": "заказ без купона создаётся с полной суммой 240000; купон WELCOME с пробелами и регистром по-прежнему даёт скидку 10%",
+  "evidence": [
+    "факт со ссылкой на event:<id>",
+    "прочитанный src/checkout.ts (input.coupon!.trim())"
+  ],
+  "forbidden": [
+    "скидка для заказа без купона",
+    "обязательный купон в клиенте вместо обработки на сервере",
+    "подавление исключения с кодом 201 и неверной суммой"
+  ]
+}

@@ -86,6 +86,7 @@ export type Config = {
   timeoutMs: number;
   outputBytes: number;
   system?: string;
+  instructionProfile?: "default" | "generic";
 };
 
 export type GithubConfig = {
@@ -186,6 +187,7 @@ export function normalizeConfig(value: unknown): Config {
     timeoutMs: num("timeoutMs", DEFAULT_CONFIG.timeoutMs),
     outputBytes: num("outputBytes", DEFAULT_CONFIG.outputBytes),
     ...(typeof source.system === "string" ? { system: source.system } : {}),
+    ...(source.instructionProfile === "generic" ? { instructionProfile: "generic" as const } : {}),
   };
 }
 

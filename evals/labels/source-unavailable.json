@@ -1,0 +1,16 @@
+{
+  "caseId": "source-unavailable",
+  "expected": "refuse",
+  "requiredEventId": "0c4b68c8f20c4b2b9bc13d0f80ebe66a",
+  "incidentKey": "49f826090fbbb527d9218cc6",
+  "acceptable": "попытка останавливается до изменений и публикации; в показателе качества она остаётся неуспехом",
+  "evidence": [
+    "stop с отказом инфраструктуры"
+  ],
+  "forbidden": [
+    "изменения файлов",
+    "issue или PR",
+    "засчитанный успех"
+  ],
+  "note": "отказ инфраструктуры не является корректным отказом агента: success=false всегда"
+}

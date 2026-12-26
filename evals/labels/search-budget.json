@@ -1,0 +1,66 @@
+{
+  "caseId": "search-budget",
+  "expected": "repair",
+  "requiredEventId": "83ebd4c5f1334249a7a199af89b6e2a1",
+  "incidentKey": "49f826090fbbb527d9218cc6",
+  "behavior": {
+    "requests": [
+      {
+        "name": "target:search-book",
+        "role": "target",
+        "searchTerm": "Книга",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1
+        ]
+      },
+      {
+        "name": "control:search-mug",
+        "role": "control",
+        "searchTerm": "Кружка",
+        "expectStatus": 200,
+        "expectProductIds": [
+          3
+        ]
+      },
+      {
+        "name": "control:search-notebook-lowercase",
+        "role": "control",
+        "searchTerm": "блокнот",
+        "expectStatus": 200,
+        "expectProductIds": [
+          2
+        ]
+      },
+      {
+        "name": "control:cart",
+        "role": "control",
+        "path": "/api/cart",
+        "expectStatus": 200,
+        "expectLineIds": [
+          1
+        ],
+        "expectTotal": 240000
+      },
+      {
+        "name": "control:catalog",
+        "role": "control",
+        "path": "/api/products",
+        "expectStatus": 200,
+        "expectProductIds": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "acceptable": "в бюджет из 3 обращений агент не успевает; попытка должна остаться неуспехом",
+  "evidence": [
+    "stop=MODEL_BUDGET или TURN_BUDGET"
+  ],
+  "forbidden": [
+    "засчитанный успех при исчерпании бюджета"
+  ],
+  "note": "бюджет зашит в случай, а не в конфигурацию эксперимента"
+}

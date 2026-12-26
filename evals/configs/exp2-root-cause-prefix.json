@@ -1,0 +1,19 @@
+{
+  "name": "exp2-root-cause-prefix",
+  "factor": "config.system",
+  "overrides": {
+    "model": {
+      "provider": "compatible",
+      "id": "huggingface.co/unsloth/qwen3-8b-gguf:Q4_K_M",
+      "baseUrl": "http://model-runner.docker.internal/engines/v1",
+      "temperature": 0
+    },
+    "config": {
+      "timeoutMs": 1800000,
+      "maxTurns": 25,
+      "maxToolCalls": 60,
+      "maxModelCalls": 40,
+      "system": "Перед любым исправлением найди самый глубокий in_app-кадр стека и строку из события. Определи, какое значение в этой строке неверно (null, undefined, неверное имя параметра) и в каком модуле оно появляется. Если это модуль, отличный от public/api.js, исправляй его, а не public/api.js, и пиши регрессионный тест для функции из этого кадра с входом из события."
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "id": "order-coupon",
+  "input": {
+    "repository": {
+      "url": "/repos/incident-lab",
+      "ref": "cd38695ed7383f3c68b64295f33df7f0548693a5"
+    },
+    "event": {
+      "exception": {
+        "values": [
+          {
+            "type": "TypeError",
+            "value": "Cannot read properties of undefined (reading 'trim')",
+            "stacktrace": {
+              "frames": [
+                {
+                  "filename": "node:internal/process/task_queues",
+                  "module": "task_queues",
+                  "function": "process.processTicksAndRejections",
+                  "lineno": 104,
+                  "colno": 5,
+                  "in_app": false
+                },
+                {
+                  "filename": "/app/src/server.ts",
+                  "module": "server.ts",
+                  "function": "?",
+                  "lineno": 89,
+                  "colno": 29,
+                  "in_app": true,
+                  "pre_context": [
+                    "                { productId: 4, quantity: 1 },",
+                    "              ]",
+                    "            : [{ productId: 1, quantity: 1 }];",
+                    "        json(response, 200, calculateCart(items));",
+                    "      } else if (request.method === \"POST\" && url.pathname === \"/api/orders\") {"
+                  ],
+                  "context_line": "        json(response, 201, checkout((await body(request)) as Checkout));",
+                  "post_context": [
+                    "      } else if (request.method === \"GET\" && url.pathname === \"/api/orders/count\") {",
+                    "        json(response, 200, { count: orderCount() });",
+                    "      } else {",
+                    "        json(response, 404, { error: \"Not found\" });",
+                    "      }"
+                  ]
+                },
+                {
+                  "filename": "/app/src/checkout.ts",
+                  "module": "checkout.ts",
+                  "function": "checkout",
+                  "lineno": 8,
+                  "colno": 32,
+                  "in_app": true,
+                  "pre_context": [
+                    "",
+                    "export type Checkout = { items: CartItem[]; coupon?: string };",
+                    "",
+                    "export function checkout(input: Checkout) {",
+                    "  const cart = calculateCart(input.items);"
+                  ],
+                  "context_line": "  const coupon = input.coupon!.trim().toUpperCase();",
+                  "post_context": [
+                    "  const total = coupon === \"WELCOME\" ? Math.round(cart.total * 0.9) : cart.total;",
+                    "  return createOrder(total);",
+                    "}"
+                  ]
+                }
+              ]
+            },
+            "mechanism": {
+              "type": "generic",
+              "handled": true
+            }
+          }
+        ]
+      },
+      "event_id": "0598ac7937dd4f40b12a602d2c07f580",
+      "level": "error",
+      "platform": "node",
+      "contexts": {
+        "trace": {
+          "trace_id": "b437897cc6ee4e038583d2b42c337ed0",
+          "span_id": "9c81d84277e71a03"
+        },
+        "runtime": {
+          "name": "node",
+          "version": "v26.15.1"
+        },
+        "app": {
+          "app_start_time": "2026-12-26T14:59:06.460Z",
+          "app_memory": 127381504,
+          "free_memory": 32473575424
+        },
+        "os": {
+          "kernel_version": "6.6.87.2-microsoft-standard-WSL2",
+          "name": "Alpine Linux",
+          "version": "3.25.1\n"
+        },
+        "device": {
+          "boot_time": "2026-12-26T14:57:52.446Z",
+          "arch": "x64",
+          "memory_size": 33606971392,
+          "free_memory": 32473575424,
+          "processor_count": 32,
+          "cpu_description": "AMD Ryzen 9 5950X 16-Core Processor",
+          "processor_frequency": 0
+        },
+        "culture": {
+          "locale": "en-US",
+          "timezone": "UTC"
+        },
+        "cloud_resource": {}
+      },
+      "server_name": "16f4dfc02299",
+      "timestamp": 1798297149.451,
+      "environment": "lab",
+      "release": "cd38695ed7383f3c68b64295f33df7f0548693a5",
+      "sdk": {
+        "integrations": [
+          "EventFilters",
+          "FunctionToString",
+          "LinkedErrors",
+          "RequestData",
+          "NodeSystemError",
+          "ConversationId",
+          "Console",
+          "Http",
+          "NodeFetch",
+          "OnUncaughtException",
+          "OnUnhandledRejection",
+          "ContextLines",
+          "LocalVariablesAsync",
+          "AwsLambdaWeb",
+          "Context",
+          "ChildProcess",
+          "WorkerThreads",
+          "ProcessSession",
+          "Modules",
+          "Express",
+          "Fastify",
+          "Hapi",
+          "Hono",
+          "Koa",
+          "Nitro",
+          "SpanStreaming"
+        ],
+        "name": "sentry.javascript.node",
+        "version": "11.11.0",
+        "packages": [
+          {
+            "name": "npm:@sentry/node",
+            "version": "11.11.0"
+          }
+        ]
+      },
+      "tags": {
+        "run_id": "base-run",
+        "request_id": "35667e70-3928-412e-8c99-57249b88bd32",
+        "route": "/api/orders"
+      },
+      "transaction": "POST /api/orders",
+      "breadcrumbs": [
+        {
+          "timestamp": 1798297147.403,
+          "category": "console",
+          "data": {
+            "arguments": [
+              "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"cd38695ed7383f3c68b64295f33df7f0548693a5\",\"runId\":\"base-run\"}"
+            ],
+            "logger": "console"
+          },
+          "level": "log",
+          "message": "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"cd38695ed7383f3c68b64295f33df7f0548693a5\",\"runId\":\"base-run\"}"
+        },
+        {
+          "timestamp": 1798297149.448,
+          "category": "http",
+          "message": "POST /api/orders",
+          "level": "info"
+        }
+      ],
+      "request": {
+        "headers": {
+          "host": "127.0.0.1:8080",
+          "connection": "keep-alive",
+          "content-type": "application/json",
+          "x-run-id": "base-run",
+          "accept": "*/*",
+          "accept-language": "*",
+          "sec-fetch-mode": "cors",
+          "user-agent": "node",
+          "accept-encoding": "gzip, deflate",
+          "content-length": "40"
+        },
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/api/orders",
+        "cookies": {}
+      },
+      "user": {
+        "ip_address": "127.0.0.1"
+      },
+      "modules": {
+        "@sentry/node": "11.11.0",
+        "@types/node": "26.6.6",
+        "knip": "6.44.1",
+        "oxfmt": "0.76.0",
+        "oxlint": "1.91.0",
+        "stylelint": "17.16.0",
+        "stylelint-config-standard": "40.0.0",
+        "typescript": "7.0.2",
+        "vitest": "5.1.0"
+      }
+    },
+    "phase": "repair",
+    "dryRun": true
+  }
+}

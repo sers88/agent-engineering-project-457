@@ -1,0 +1,17 @@
+{
+    "name":  "baseline",
+    "overrides":  {
+                      "model":  {
+                                    "provider":  "compatible",
+                                    "id":  "huggingface.co/unsloth/qwen3-8b-gguf:Q4_K_M",
+                                    "baseUrl":  "http://model-runner.docker.internal/engines/v1",
+                                    "temperature":  0
+                                },
+                      "config":  {
+                                     "timeoutMs":  1800000,
+                                     "maxTurns":  25,
+                                     "maxToolCalls":  60,
+                                     "maxModelCalls":  40
+                                 }
+                  }
+}

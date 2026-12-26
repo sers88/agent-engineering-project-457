@@ -1,1 +1,12 @@
-﻿{"conclusion":"success","createdAt":"2026-12-26T16:23:16Z","databaseId":51974780515,"event":"pull_request","headBranch":"fix/incident-49f826090fbbb527d9218cc6","headSha":"2392d1411deaa7912c3a99e5c033d1bc54c15f12","status":"completed","updatedAt":"2026-12-26T16:24:19Z","url":"https://github.com/sers88/incident-lab/actions/runs/51974780515","workflowName":"Check"}
+{
+  "conclusion": "success",
+  "createdAt": "2026-12-26T16:23:16Z",
+  "databaseId": 51974780515,
+  "event": "pull_request",
+  "headBranch": "fix/incident-49f826090fbbb527d9218cc6",
+  "headSha": "2392d1411deaa7912c3a99e5c033d1bc54c15f12",
+  "status": "completed",
+  "updatedAt": "2026-12-26T16:24:19Z",
+  "url": "https://github.com/sers88/incident-lab/actions/runs/51974780515",
+  "workflowName": "Check"
+}
