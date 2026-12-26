@@ -58,3 +58,25 @@ cd agent-engineering-project-457
 
 [Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
 
+## Воспроизведение базового прохода (Windows + Docker Desktop)
+
+На Windows нет `make`, поэтому агент запускается в своём образе. Рабочие копии приложения должны лежать внутри контейнера: на примонтированном каталоге Windows тест incident-lab не успевает поднять сервер.
+
+```powershell
+# 1. Модель: Docker Model Runner, Qwen3 8B
+docker model ls   # huggingface.co/unsloth/qwen3-8b-gguf:Q4_K_M
+
+# 2. Приложение на исходном SHA и события SDK
+cd ..\incident-lab
+$env:RELEASE=(git rev-parse HEAD); $env:LOCAL_UID='1000'; $env:LOCAL_GID='1000'
+docker compose up --build -d --wait
+docker compose exec -T -e TRAFFIC_RUN_ID=base-run -e ROUNDS=3 app node scripts/traffic.ts
+# события: var/events.jsonl
+
+# 3. Агент в контейнере, dryRun
+cd ..\agent-engineering-project-457
+docker build -t incident-agent-457 .
+docker run --rm -e MODEL_API_KEY=not-needed -v "${PWD}\runs\baseline:/in:ro" -v "E:\Projects\incident-lab:/repos/incident-lab:ro" incident-agent-457 sh -c "git config --global --add safe.directory '*' && node src/cli.ts /in/search-dry-run.input.json --dry-run"
+```
+
+Результат базового прохода: `runs/baseline/search-dry-run.json` — `stop=DRY_RUN`, изменены `public/api.js` и `tests/regression.test.ts`, регрессионный тест падает на базе, проверки поведения и соседние сценарии проходят, 14 обращений к модели, около 14 минут.
