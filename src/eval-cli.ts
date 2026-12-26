@@ -55,6 +55,7 @@ async function main() {
       ...(opt("max-model-calls") ? { maxModelCalls: Number(opt("max-model-calls")) } : {}),
       ...(opt("max-duration-ms") ? { maxDurationMs: Number(opt("max-duration-ms")) } : {}),
       overrides: config.overrides ?? {},
+      repeatFrom: Number(opt("repeat-from", "0")),
       suiteId: path.basename(out),
       outDir: out,
     });
@@ -132,6 +133,30 @@ async function main() {
     writeJson(opt("out") as string, result);
     const { pairs: _pairs, ...head } = result;
     console.log(JSON.stringify(head, null, 2));
+    return;
+  }
+  if (command === "merge") {
+    // Joins parts of one configuration run repeat by repeat. Hashes must match.
+    const parts = (opt("parts") as string).split(",").map((file) => readJson(file));
+    const head = parts[0];
+    for (const part of parts) {
+      for (const field of ["version", "model", "configHash", "corpusHash", "labelsHash", "graderHash"]) {
+        if (part[field] !== head[field]) throw new Error(`${field} differs between parts`);
+      }
+    }
+    const rows = parts.flatMap((part) => part.rows);
+    const merged = {
+      ...head,
+      suiteId: opt("name", head.suiteId),
+      repeats: parts.reduce((sum, part) => sum + part.repeats, 0),
+      planned: parts.reduce((sum, part) => sum + part.planned, 0),
+      attempts: rows.length,
+      stop: parts.every((part) => part.stop === "COMPLETE") ? "COMPLETE" : parts.find((part) => part.stop !== "COMPLETE").stop,
+      parts: parts.map((part) => part.suiteId),
+      rows,
+    };
+    writeJson(opt("out") as string, { ...merged, summary: summarize(merged) });
+    console.log(JSON.stringify(summarize(merged)));
     return;
   }
   if (command === "list") {

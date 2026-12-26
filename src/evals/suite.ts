@@ -112,7 +112,8 @@ export async function suiteOperation(body: Record<string, unknown>) {
   const started = Date.now();
   const snapshot = () => ({ ...header, rows: cloneJson(rows), stop, attempts, modelCallsUsed, updatedAt: nowIso() });
 
-  outer: for (let repeat = 0; repeat < repeats; repeat++) {
+  const repeatFrom = typeof body.repeatFrom === "number" && body.repeatFrom > 0 ? Math.floor(body.repeatFrom) : 0;
+  outer: for (let repeat = repeatFrom; repeat < repeatFrom + repeats; repeat++) {
     for (const item of cases) {
       if (attempts >= maxAttempts) {
         stop = "ATTEMPT_BUDGET";

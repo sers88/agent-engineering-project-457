@@ -76,9 +76,49 @@ docker run --rm -e MODEL_API_KEY=not-needed \
 
 3. Живой проход с issue и PR: тот же запуск с входом `runs/baseline/search-live.input.json` и переменной `GITHUB_TOKEN`.
 
+## Эвалы
+
+Операции `POST /check`: `grade`, `judge`, `calibrate`, `suite`, `compare` (контракт в `docs/contracts.md`). Код лежит в `src/evals/`, командная утилита — `src/eval-cli.ts`.
+
+| Что | Где |
+| --- | --- |
+| Корпус, разметка, разделение | `evals/` (описание в `evals/README.md`) |
+| Грейдер и независимая проверка поведения | `src/evals/grade.ts`, `src/evals/probe.ts` |
+| Таблица принятия грейдера | `reports/grader-acceptance/table.md` |
+| Судья и калибровка | `src/evals/judge.ts`, `reports/judge-calibration.md` |
+| Конфигурации экспериментов | `evals/configs/` |
+| План и итоговый отчёт | `reports/experiment-plan.md`, `reports/final-report.md` |
+| Результаты прогонов | `runs/suites/<config>/result.json` |
+
+Команды выполняются в образе агента (`docker build -t incident-agent-457 .`), с примонтированными репозиторием приложения и каталогом результатов:
+
+```bash
+RUN="docker run --rm -e MODEL_API_KEY=not-needed -v $PWD/runs/suites:/app/runs/suites -v $PWD/../incident-lab:/repos/incident-lab:ro incident-agent-457"
+
+# таблица принятия грейдера на правильных и испорченных результатах
+$RUN node src/eval-cli.ts acceptance --out reports/grader-acceptance
+
+# повторные попытки: 3 повтора на случай, только рабочая часть корпуса
+$RUN node src/eval-cli.ts suite --split dev --cases search-base,cart-saved --repeats 3 \
+  --config evals/configs/baseline.json --out runs/suites/baseline
+
+# все эксперименты по очереди (чередование конфигураций по номеру повтора)
+$RUN sh evals/run-experiments.sh
+
+# парное сравнение
+node src/eval-cli.ts compare --left runs/suites/baseline/result.json \
+  --right runs/suites/exp1-generic-instructions/result.json --out runs/compare/exp1.json
+
+# отложенная часть, один раз для выбранной конфигурации
+$RUN node src/eval-cli.ts suite --split holdout --final --repeats 1 \
+  --config evals/configs/baseline.json --out runs/suites/holdout-final
+```
+
+После остановки раннера частичный результат лежит в `runs/suites/<name>/checkpoint.json`: он перезаписывается после каждой попытки.
+
 ## Базовый проход
 
-Событие поиска `/api/search` (`Missing required search parameter q`) из `runs/baseline/events-cd38695.jsonl`.
+Событие поиска `/api/search` (`Missing required search parameter q`) из `evals/events/cd38695.jsonl`.
 
 - Локальный проход: `runs/baseline/search-dry-run.json`. Итог `stop=DRY_RUN`, изменены `public/api.js` и `tests/regression.test.ts`. Регрессионный тест падает на исходной версии, после исправления целевой сценарий и соседние (каталог, корзина, купон) проходят. 14 обращений к модели.
 - Живой проход: `runs/baseline/search-live.json`.
