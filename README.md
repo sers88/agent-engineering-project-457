@@ -1,49 +1,91 @@
-﻿# Оценка и улучшение агента
+# Оценка и улучшение агента
 
 [![hexlet-check](https://github.com/sers88/agent-engineering-project-457/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/sers88/agent-engineering-project-457/actions)
 
-Соберите корпус инцидентов, независимые грейдеры и раннер эвалов своего агента. Сопоставьте модельного судью с ручными оценками и проверьте два изменения агента в воспроизводимых экспериментах.
+Корпус инцидентов, независимые грейдеры и раннер эвалов для агента разбора инцидентов магазина incident-lab. Модельный судья сопоставляется с ручными оценками, изменения агента проверяются в воспроизводимых экспериментах.
 
 Учебный проект Хекслета: https://ru.hexlet.io/programs/agent-engineering
 
-
 ## Стек
 
-- TypeScript, Node 24+/26, pnpm, Vitest, oxlint, OpenAI Agents SDK
+- TypeScript, Node.js 26, pnpm, Vitest, oxlint
+- OpenAI Agents SDK, Zod
+- Docker, Docker Model Runner (локальная модель Qwen3 8B)
 
-## Происхождение агента
+## Версии
 
-- Источник: https://github.com/sers88/agent-engineering-project-453
-- SHA перенесённой версии: `335c03ab8f5c5d4861948af8b310fc3df0fce7dc`
-- Способ: `git archive` отслеживаемых файлов, без `.git/`, `node_modules/`, ключей и журналов.
-- Конфликты имён: контракт и примеры стартера сохранены. Контракт и README первого проекта лежат в `docs/agent-453/`, вход агента — `examples/run-input-453.json`.
-- Приложение: https://github.com/sers88/incident-lab (из шаблона hexlet-components/incident-lab), исходный SHA с ошибкой `cd38695ed7383f3c68b64295f33df7f0548693a5`.
-- Базовый коммит до изменений агента, разметки и грейдеров: см. `git log` по сообщению `chore: import agent from project 453` (SHA дописывается следующим коммитом).
+| Что | Где | SHA |
+| --- | --- | --- |
+| Агент из первого проекта | https://github.com/sers88/agent-engineering-project-453 | `335c03ab8f5c5d4861948af8b310fc3df0fce7dc` |
+| Базовая версия в этом репозитории | коммит `chore: import agent from project 453` | `e553b277828707ae972f6c80cee58c16802509b0` |
+| Приложение с воспроизводимой ошибкой | https://github.com/sers88/incident-lab | `cd38695ed7383f3c68b64295f33df7f0548693a5` |
 
-## Команды
-
-```bash
-make setup   # pnpm install --frozen-lockfile
-make lint    # tsc --noEmit && oxlint .
-make test    # vitest run
-make start   # HTTP-сервер POST /check, GET /health на HOST:PORT (0.0.0.0:8080)
-make run INPUT=examples/run-local.json   # полный проход агента
-```
-
-Модель по умолчанию — локальная Qwen3 8B через Docker Model Runner, подробности в `docs/agent-453/README.md`.
+Контракт второго проекта лежит в `docs/contracts.md`, примеры в `examples/`. Контракт и README первого проекта сохранены в `docs/agent-453/`, вход агента из первого проекта в `examples/run-input-453.json`.
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/sers88/agent-engineering-project-457.git
 cd agent-engineering-project-457
+make setup
 ```
 
-## Использование
+Модель запускается локально через Docker Model Runner, ключ не нужен:
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+docker desktop enable model-runner --tcp=12434
+docker model pull hf.co/unsloth/Qwen3-8B-GGUF:Q4_K_M
+export MODEL_API_KEY=not-needed
+```
+
+Для публикации в GitHub нужен `GITHUB_TOKEN`. Токен передаётся через окружение и не попадает в модель, состояние и артефакты.
+
+## Команды
+
+```bash
+make setup   # зависимости
+make lint    # tsc --noEmit && oxlint .
+make test    # vitest run
+make start   # POST /check и GET /health на HOST:PORT (по умолчанию 0.0.0.0:8080)
+make run INPUT=examples/run-local.json
+```
+
+## Воспроизведение
+
+Агент запускается в своём Docker-образе: там есть Node 26, `make`, git и заранее собранное хранилище зависимостей incident-lab.
+
+1. Поднять приложение на исходном SHA и дать нагрузку:
+
+```bash
+cd ../incident-lab
+RELEASE=$(git rev-parse HEAD) RUN_ID=base-run make up
+RUN_ID=base-run make traffic
+# события SDK: var/events.jsonl
+```
+
+2. Собрать образ агента и выполнить локальный проход без публикации:
+
+```bash
+cd ../agent-engineering-project-457
+docker build -t incident-agent-457 .
+docker run --rm -e MODEL_API_KEY=not-needed \
+  -v "$PWD/runs/baseline:/in:ro" \
+  -v "$PWD/../incident-lab:/repos/incident-lab:ro" \
+  incident-agent-457 sh -c "git config --global --add safe.directory '*' && node src/cli.ts /in/search-dry-run.input.json --dry-run"
+```
+
+3. Живой проход с issue и PR: тот же запуск с входом `runs/baseline/search-live.input.json` и переменной `GITHUB_TOKEN`.
+
+## Базовый проход
+
+Событие поиска `/api/search` (`Missing required search parameter q`) из `runs/baseline/events-cd38695.jsonl`.
+
+- Локальный проход: `runs/baseline/search-dry-run.json`. Итог `stop=DRY_RUN`, изменены `public/api.js` и `tests/regression.test.ts`. Регрессионный тест падает на исходной версии, после исправления целевой сценарий и соседние (каталог, корзина, купон) проходят. 14 обращений к модели.
+- Живой проход: `runs/baseline/search-live.json`.
+  - Issue: https://github.com/sers88/incident-lab/issues/4
+  - PR: https://github.com/sers88/incident-lab/pull/5
+  - CI: https://github.com/sers88/incident-lab/actions/runs/51974780515 (success на коммите `2392d1411deaa7912c3a99e5c033d1bc54c15f12`, запись в `runs/baseline/search-live.ci.json`)
+  - Опубликованные SHA: commit `2392d1411deaa7912c3a99e5c033d1bc54c15f12`, tree `d09db2e7d72d5b9148288d87aac3a3978f918f02`. Результат запуска сохранён со `stop=CI_PENDING`: CI завершился позже окна ожидания агента. Статус можно перечитать без модели командой с `--phase ci` и томом состояния `-v incident-state:/state`.
 
 ---
 
@@ -57,26 +99,3 @@ cd agent-engineering-project-457
 ## О Хекслете
 
 [Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
-
-## Воспроизведение базового прохода (Windows + Docker Desktop)
-
-На Windows нет `make`, поэтому агент запускается в своём образе. Рабочие копии приложения должны лежать внутри контейнера: на примонтированном каталоге Windows тест incident-lab не успевает поднять сервер.
-
-```powershell
-# 1. Модель: Docker Model Runner, Qwen3 8B
-docker model ls   # huggingface.co/unsloth/qwen3-8b-gguf:Q4_K_M
-
-# 2. Приложение на исходном SHA и события SDK
-cd ..\incident-lab
-$env:RELEASE=(git rev-parse HEAD); $env:LOCAL_UID='1000'; $env:LOCAL_GID='1000'
-docker compose up --build -d --wait
-docker compose exec -T -e TRAFFIC_RUN_ID=base-run -e ROUNDS=3 app node scripts/traffic.ts
-# события: var/events.jsonl
-
-# 3. Агент в контейнере, dryRun
-cd ..\agent-engineering-project-457
-docker build -t incident-agent-457 .
-docker run --rm -e MODEL_API_KEY=not-needed -v "${PWD}\runs\baseline:/in:ro" -v "E:\Projects\incident-lab:/repos/incident-lab:ro" incident-agent-457 sh -c "git config --global --add safe.directory '*' && node src/cli.ts /in/search-dry-run.input.json --dry-run"
-```
-
-Результат базового прохода: `runs/baseline/search-dry-run.json` — `stop=DRY_RUN`, изменены `public/api.js` и `tests/regression.test.ts`, регрессионный тест падает на базе, проверки поведения и соседние сценарии проходят, 14 обращений к модели, около 14 минут.
